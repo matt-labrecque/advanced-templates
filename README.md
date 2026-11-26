@@ -1,92 +1,77 @@
-# Obsidian Sample Plugin
+# Advanced Templates
 
-This is a sample plugin for Obsidian (https://obsidian.md).
+An Obsidian plugin for timestamp IDs, folder templates, a note type menu, and template variables.
 
-This project uses TypeScript to provide type checking and documentation.
-The repo depends on the latest plugin API (obsidian.d.ts) in TypeScript Definition format, which contains TSDoc comments describing what it does.
+## Features
 
-This sample plugin demonstrates some of the basic functionality the plugin API can do.
+### Timestamp ID prefix
 
-- Adds a ribbon icon, which shows a Notice when clicked.
-- Adds a command "Open modal (simple)" which opens a Modal.
-- Adds a plugin setting tab to the settings page.
-- Registers a global click event and outputs a Notice on click.
-- Registers a global interval which logs 'setInterval' to the console.
+New notes are named `YYYYMMDDHHmm-title.md`. A note titled "hi" created on 2026-11-25 at 22:31 becomes `202611252231-hi.md`.
 
-## First time developing plugins?
+- IDs stay unique. If another note already uses an ID, the next free minute is used.
+- **Keep the ID when renaming**: renaming `202611252231-Untitled` to `hi` gives `202611252231-hi`.
+- The **Add ID to current note** command adds an ID based on the file's creation time.
+- Notes in the template folder never get an ID.
 
-Quick starting guide for new plugin devs:
+### Note types: folders linked to templates
 
-- Check if [someone already developed a plugin for what you want](https://obsidian.md/plugins)! There might be an existing plugin similar enough that you can partner up with.
-- Make a copy of this repo as a template with the "Use this template" button (login to GitHub if you don't see it).
-- Clone your repo to a local development folder. For convenience, you can place this folder in your `.obsidian/plugins/your-plugin-name` folder.
-- Install NodeJS, then run `npm i` in the command line under your repo folder.
-- Run `npm run dev` to compile your plugin from `src/main.ts` to `main.js`.
-- Make changes to `src/main.ts` (or create new `.ts` files). Those changes should be automatically compiled into `main.js`.
-- Reload Obsidian to load the new version of your plugin.
-- Enable plugin in settings window.
-- For updates to the Obsidian API run `npm update` in the command line under your repo folder.
+Each note type has a name, a folder, and an optional template. A new note in that folder, or in any of its subfolders, is filled with that template. When folders are nested, the closest one wins. The defaults are **Inbox**, **Input**, and **Output**.
 
-## Releasing new releases
+### Create new note command
 
-- Update your `manifest.json` with your new version number, such as `1.0.1`, and the minimum Obsidian version required for your latest release.
-- Update your `versions.json` file with `"new-plugin-version": "minimum-obsidian-version"` so older versions of Obsidian can download an older version of your plugin that's compatible.
-- Create new GitHub release using your new version number as the "Tag version". Use the exact version number, don't include a prefix `v`. See here for an example: https://github.com/obsidianmd/obsidian-sample-plugin/releases
-- Upload the files `manifest.json`, `main.js`, `styles.css` as binary attachments. Note: The manifest.json file must be in two places, first the root path of your repository and also in the release.
-- Publish the release.
+**Create new note** asks "What kind of note is this?" and lists the note types (plus **Other (default location)**). It then asks for a title and creates the note in the type's folder, with the ID, template, and creation date already filled in. Turn off **Ask for the note type** to skip the menu.
 
-> You can simplify the version bump process by running `npm version patch`, `npm version minor` or `npm version major` after updating `minAppVersion` manually in `manifest.json`.
-> The command will bump version in `manifest.json` and `package.json`, and add the entry for the new version to `versions.json`
+To use it as your new-note shortcut, open **Settings → Hotkeys**, remove Cmd/Ctrl+N from **Create new note** (the core command), and assign it to **Advanced Templates: Create new note**.
 
-## Adding your plugin to the community plugin list
+### Template variables
 
-- Check the [plugin guidelines](https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines).
-- Publish an initial version.
-- Make sure you have a `README.md` file in the root of your repo.
-- Make a pull request at https://github.com/obsidianmd/obsidian-releases to add your plugin.
+| Variable | Output |
+| --- | --- |
+| `{{title}}` | Title in Title Case, with hyphens turned into spaces: "the-lord-of-the-rings" → "The Lord of the Rings" |
+| `{{title:lower}}`, `{{title:upper}}`, `{{title:sentence}}` | Lowercase, uppercase, sentence case (hyphens also turned into spaces) |
+| `{{title:raw}}` | Title exactly as typed, hyphens kept |
+| `{{date}}`, `{{date:YYYY-MM-DD}}` | Creation date, in the default or a [Moment.js format](https://momentjs.com/docs/#/displaying/format/) |
+| `{{date+7d}}`, `{{date-1M:YYYY-MM}}` | Date offset. Units: `y` `Q` `M` `w` `d` `h` `m` `s` |
+| `{{time}}`, `{{time:HH:mm:ss}}` | Creation time (offsets work too) |
+| `{{id}}` | The note's ID |
+| `{{folder}}` | Name of the note's folder |
+| `{{type}}` | Name of the note type |
+| `{{cursor}}` | Puts the cursor here after the note is created |
 
-## How to use
+Unknown variables are left unchanged. Templates cannot run code.
 
-- Clone this repo.
-- Make sure your NodeJS is at least v18 (`node --version`).
-- `npm i` to install dependencies.
-- `npm run dev` to start compilation in watch mode.
+Example template:
 
-## Manually installing the plugin
+```markdown
+---
+created: {{date}}
+review: {{date+7d}}
+type: {{type}}
+---
+# {{title}}
 
-- Copy over `main.js`, `styles.css`, `manifest.json` to your vault `VaultFolder/.obsidian/plugins/your-plugin-id/`.
-
-## Improve code quality with eslint
-
-- [ESLint](https://eslint.org/) is a tool that analyzes your code to quickly find problems. You can run ESLint against your plugin to find common bugs and ways to improve your code.
-- This project already has eslint preconfigured, you can invoke a check by running`npm run lint`
-- Together with a custom eslint [plugin](https://github.com/obsidianmd/eslint-plugin) for Obsidan specific code guidelines.
-- A GitHub action is preconfigured to automatically lint every commit on all branches.
-
-## Funding URL
-
-You can include funding URLs where people who use your plugin can financially support it.
-
-The simple way is to set the `fundingUrl` field to your link in your `manifest.json` file:
-
-```json
-{
-	"fundingUrl": "https://buymeacoffee.com"
-}
+{{cursor}}
 ```
 
-If you have multiple URLs, you can also do:
+### Creation date in frontmatter
 
-```json
-{
-	"fundingUrl": {
-		"Buy Me a Coffee": "https://buymeacoffee.com",
-		"GitHub Sponsor": "https://github.com/sponsors",
-		"Patreon": "https://www.patreon.com/"
-	}
-}
+With **Add a creation date** on, every new note gets a `created` property, even without a template. A value set by the template is kept. You can change the property name and format.
+
+## How notes created elsewhere are handled
+
+Notes created with the core new-note command, by clicking an unresolved link, or from the file explorer get the ID, folder template, and creation date. Two exceptions:
+
+- Only empty notes are changed. Notes that arrive with content (sync, imports, other plugins) are never renamed or modified.
+- `{{title}}` uses the name the note had when it was created, which is usually "Untitled" for the core command. Use **Create new note** to set the title first.
+
+## Development
+
+```bash
+npm install
+npm run dev     # watch build
+npm run build   # type check + production build
+npm run lint
 ```
 
-## API Documentation
-
-See https://docs.obsidian.md
+To install manually, copy `main.js`, `manifest.json`, and `styles.css` to `<Vault>/.obsidian/plugins/advanced-templates/`, then enable the plugin in **Settings → Community plugins**.
+# advanced-templates

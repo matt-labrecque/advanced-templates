@@ -1,11 +1,9 @@
 {
-	"id": "sample-plugin",
-	"name": "Sample Plugin",
+	"id": "advanced-templates",
+	"name": "Advanced Templates",
 	"version": "1.0.0",
-	"minAppVersion": "1.0.0",
-	"description": "Demonstrates some of the capabilities of the Obsidian API.",
-	"author": "Obsidian",
-	"authorUrl": "https://obsidian.md",
-	"fundingUrl": "https://obsidian.md/pricing",
+	"minAppVersion": "1.6.6",
+	"description": "Prefix notes with a timestamp ID, link templates to folders, pick a note type when creating notes, and fill in titles and dates.",
+	"author": "mlabrecque",
 	"isDesktopOnly": false
 }

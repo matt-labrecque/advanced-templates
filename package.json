@@ -1,7 +1,7 @@
 {
-	"name": "obsidian-sample-plugin",
+	"name": "advanced-templates",
 	"version": "1.0.0",
-	"description": "This is a sample plugin for Obsidian (https://obsidian.md)",
+	"description": "Advanced templating for Obsidian: note IDs, folder templates, note type menu, template variables",
 	"main": "main.js",
 	"type": "module",
 	"scripts": {
