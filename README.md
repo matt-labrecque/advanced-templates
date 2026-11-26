@@ -1,6 +1,8 @@
 # Advanced Templates
 
 An Obsidian plugin for timestamp IDs, folder templates, a note type menu, and template variables.
+This entire thing was vibecoded to address a small problem I had with Obsidian
+templating, don't expect this to be supported or updated.
 
 ## Features
 
@@ -74,4 +76,3 @@ npm run lint
 ```
 
 To install manually, copy `main.js`, `manifest.json`, and `styles.css` to `<Vault>/.obsidian/plugins/advanced-templates/`, then enable the plugin in **Settings → Community plugins**.
-# advanced-templates
